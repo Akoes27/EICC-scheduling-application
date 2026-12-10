@@ -5,6 +5,7 @@
   import {analyze, parse} from "./builder/app.ts"
   
   import {handleError, ref} from "vue"
+import { getSections } from "./builder/section_builder.ts";
 
 
 
@@ -14,12 +15,25 @@
 
   const students = ref<Student[]>([])
   const teachers = ref<Teacher[]>([])
+  const numTrials = ref<number>()
+  const goalFitness = ref<number>()
 
   const startingHue:number = Math.random() * 360;
-  let courseCount:number = 0;
+  let scheduleExists = false;
 
+  function improveAlgorithm(){
+    if (scheduleExists){
+
+      schedule.value.improve(getSections(students.value, teachers.value, 30), students.value, goalFitness.value || 0.5, numTrials.value || 999)
+      schedule.value = schedule.value
+    }
+    
+    else
+  alert("Please generate a schedule first")
+  }
 
   function runAlgorithm(){
+    scheduleExists = true
     if (!csvContent.value){
       console.error("Attempted to run algorithm on no data")
       return
@@ -40,6 +54,8 @@
     }
     
   }
+
+  
 
   function getCourseColor(courseId:number) {
   const shift = -60;
@@ -68,6 +84,8 @@ async function handleFileUpload(event: Event) {
   }
 }
 
+
+
 </script>
 
 <template>
@@ -87,18 +105,23 @@ async function handleFileUpload(event: Event) {
   <input type="file" @change="(e) => handleFileUpload(e)" accept=".csv" placeholder="input file here" class="input"/>
   <p>fitness score: {{schedule.fitness}}</p>
   <p>num students: {{students.length}}</p>
+  <p>Input Target Fitness:<input type="number" placeholder="0.5" v-model="goalFitness"></p>
+  <p>Input Maximum Trials:<input type="number" placeholder="999" v-model="numTrials"></p>
 </div>
 
 <div>
-  <button v-on:click="runAlgorithm">Compute schedule</button>
+  <div>
+    <button v-on:click="runAlgorithm">Compute schedule</button>
+    <button v-on:click="improveAlgorithm">Improve Schedule</button>
+  </div>
   <span></span> 
   <div class="container" v-if="schedule?.masterSchedule">
     <table class="schedule">
       <!-- Outer loop iterates over each row -->
       <tr v-for="(row, rowIndex) in schedule.masterSchedule" :key="rowIndex" class="schedule_row">
         <!-- Inner loop iterates over items in the current row -->
-        <td v-for="(item, colIndex) in row" :key="`${rowIndex}-${colIndex}`" class="schedule_item" :style="item?.course?.id ? { '--section-color': getCourseColor(item.course.id) } : null">
-          {{ `[id:${item.course.id}, teacher:${item.teacher.name}]`}}
+        <td v-for="(item, colIndex) in row" :key="`${rowIndex}-${colIndex}`" class="schedule_item" :style="item?.course[0]?.id ? { '--section-color': getCourseColor(item.course[0].id) } : null">
+          {{ `[id:${item.course[0].id}, teacher:${item.teacher[0].name}]`}}
           
         </td>
       </tr>

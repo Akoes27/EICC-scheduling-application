@@ -52,25 +52,32 @@ export interface Student {
 
 export class Section {
     students: Student[];
-    teacher: Teacher;
-    course: Course;
+    teacher: Teacher[];
+    course: Course[];
     maxStudents: number;
 
-    constructor(students: Student[], teacher:Teacher, course:Course, maxStudents?:number){
+    constructor(students: Student[], teachers:Teacher[], courses:Course[], maxStudents?:number){
     this.students= students;
-    this.teacher = teacher;
-    this.course =course
+    this.teacher = teachers;
+    this.course =courses
     this.maxStudents = maxStudents || 30;
     }
 
     public static blank():Section{
-        return new Section([],{canTeach:[],name:""},Course.blank(),0)
+        return new Section([],[{canTeach:[],name:""}],[Course.blank()],0)
     }
 
     toString():string{
-        return `[ course:${this.course.id}, taught by ${this.teacher.name} with ${this.students.length} students ]`
+        return `[ course:${this.course}, taught by ${this.teacher} with ${this.students.length} students ]`
     }
 
+    public static getLength(section:Section): number{
+        let sum = 0;
+        section.course.forEach((element)=>{
+            sum += element.length
+        })
+        return sum;
+    }
 }
 
 interface point {x:number,y:number}
@@ -167,7 +174,7 @@ export class Schedule {
         for (let i = 0; i < schedule.length; i ++){
             let period: Section[] = schedule[i] || []
             for(let j = 0; j < (period.length || 0); j++)
-                    if (period[j]?.course == course)
+                    if (period[j]?.course.indexOf(course) != -1)
                         count++
         }
         return count
@@ -186,9 +193,16 @@ export class Schedule {
                 shortestRow = filtered[i] || []
         }
         let rarestSection = shortestRow[0]
-        let lowestCount:number = this.countCourse(filtered, rarestSection?.course)
+        let lowestCount:number = 0;
+        rarestSection?.course?.forEach((element)=>{
+            this.countCourse(filtered, element)
+        })
         for (let i = 1; i < shortestRow.length; i++){
-            let count = this.countCourse(filtered,shortestRow[i]?.course)
+            // let count = this.countCourse(filtered,shortestRow[i]?.course)
+            let count:number = 0;
+            shortestRow[i]?.course?.forEach((element)=>{
+            this.countCourse(filtered, element)
+        })
             if (count < lowestCount)
             {
                 lowestCount = count
@@ -200,7 +214,7 @@ export class Schedule {
     // helper method for getBestScheduleGivenMaster
     private removeAll(schedule:Section[][], course:Course):Section[][]{
         return Array.from(schedule, (period:Section[])=>{
-            return period.filter((section)=>{return section.course !== course})
+            return period.filter((section)=>{return section.course.indexOf(course) == -1})
         })
     }
 
@@ -239,7 +253,12 @@ export class Schedule {
                 else {
                     return unfiltered[i].filter(
                         (section) =>{
-                            return student.preferences.includes(section.course)
+                            let courseFound = false;
+                            section.course.forEach((element)=>{
+                                if (student.preferences.includes(element))
+                                    courseFound = true
+                            })
+                            return courseFound
                         }
                     )
                 }
@@ -253,9 +272,9 @@ export class Schedule {
         student.preferences.forEach((course) =>{
         for(let i = 0; i < filteredMaster.length; i++){
             let period:Section[] = filteredMaster[i] || []
-            let priorityCourse = this.prioritizeStudentSection(period.filter(section=>{section.course == course}))
+            let priorityCourse = this.prioritizeStudentSection(period.filter(section=>{section.course.indexOf(course) != -1}))
             if (priorityCourse != undefined)
-                filteredMaster[i] = [...period.filter(section=>{section.course != course}),priorityCourse]
+                filteredMaster[i] = [...period.filter(section=>{section.course.indexOf(course) == -1}),priorityCourse]
         }
     })
     // console.log("Filtered 2 - no duplicates:")
@@ -289,27 +308,26 @@ export class Schedule {
         // console.log("Point C", `${tempCourses}`)
         // console.log("CHECKPOINT before every instance of the course is ment to be removed")
         // console.log(this.stringifySchedule(filteredMaster))
-        filteredMaster = this.removeAll(filteredMaster,filteredMaster[index.x][index.y].course)
+        filteredMaster = this.removeAll(filteredMaster,filteredMaster[index.x][index.y].course[0])
         // console.log(this.stringifySchedule(filteredMaster))
         // removing all courses from that period (no other courses may be scheduled during that period for that student)
         filteredMaster[index.x] = []
         // ???
         // console.log("Point D", `${tempCourses}`)
         //remove that course
-        let indexInTempCourses = tempCourses.indexOf(result[index.x].course)
+        let indexInTempCourses = tempCourses.indexOf(result[index.x].course[0])
         if (indexInTempCourses < 0){
             console.error("Invalid Course within Temp Courses")
             continue
         }
         // console.log(`indexintempcourses:${indexInTempCourses}`)
-        tempCourses = this.remove(tempCourses,result[index.x].course)
+        tempCourses = this.remove(tempCourses,result[index.x].course[0])
         // console.log("Point E", `${tempCourses}`)
     }
 // TODO: Logic needs checked. a lot
 
         return result
     }
-
 
 
 
@@ -323,19 +341,54 @@ export class Schedule {
             let sum =0
             student.schedule?.forEach((section:Section)=>{
                 if (section != undefined)
-                    sum++
+                    // sum+= Section.getLength(section)
+                sum++
             })
             fulfilledPrefences += sum
         });
 
+        console.log(`${fulfilledPrefences}/${totalPreferences}`)
         // prevent dividing by 0
         if (totalPreferences == 0)
             totalPreferences = 1
         return fulfilledPrefences / totalPreferences
         }
+
+    private mergeHalfSections(input:Section[]):Section[]{
+        let result:Section[] = []
+        let tempSection:Section | undefined = undefined;
+
+        input.forEach((element)=>{
+            // too smoll
+            if(Section.getLength(element)< 1){
+                if (tempSection){
+                    result.push(
+                new Section(
+                    element.students.concat(tempSection.students), 
+                    element.teacher.concat(tempSection.teacher),
+                    element.course.concat(tempSection.course)),
+                    //(element.maxStudents + tempSection.maxStudents)
+                );
+                tempSection = undefined
+                }
+                else
+                    tempSection = element;
+            }
+            else
+                result.push(element);
+        })
+        if (tempSection)
+            result.push(tempSection);
+        return result
+    }
+
+
         // returns a tuple of the Schedule and an array of unscheduled sections
     public static makeSchedule(input:Section[],students:Student[]):Schedule{
     let result:Schedule = Schedule.create(8)
+
+    input = result.mergeHalfSections(input)
+
     input.forEach((section:Section)=>{
         let isScheduled:boolean = false
         let sortedBySections = result.masterSchedule.sort((a,b) => a.length - b.length)
@@ -356,6 +409,42 @@ export class Schedule {
     result.fitness = result.checkPreferences(students);
     return result;
 }
+// overwrites schedule
+// returns whether true if it quit because it met fitness requirements.
+    public improve(input:Section[],students:Student[], goalFitness:number, maxTrials:number): boolean{
+        console.log(`Improvements Started: targeting ${goalFitness} fitness in ${maxTrials} trials`)
+        let trial = 0;
+        while (trial < maxTrials && this.fitness < goalFitness){
+            trial++
+            let tempInput = input;
+            let numSwaps = Math.floor(input.length * ((this.fitness - goalFitness))) ** 2+ 1
+            // console.log()
+            let i = 0
+            while (i < numSwaps){
+                let index1 = Math.floor(Math.random() * 137) % input.length;
+                let index2 = Math.floor(Math.random() * 294) % input.length;
+                let temp = input[index1];
+                input[index1] = input[index2];
+                input[index2] = temp
+                // console.log("swapped!")
+                i++
+            }
+            let result = Schedule.makeSchedule(input,students)
+            if(result.fitness > this.fitness){
+                this.masterSchedule = result.masterSchedule
+                this.fitness = result.fitness
+                this.unscheduled = result.unscheduled
+            }
+            else {
+                input = tempInput
+            }
+        }
+        console.log(goalFitness)
+        console.log(`Improvements finished with ${this.fitness - goalFitness} diff.`)
+    return trial >= maxTrials
+    }
+
+
 
     private stringifySchedule(schedule:Section[][]):string {
         let result = ""

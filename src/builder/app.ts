@@ -32,5 +32,3 @@ export function analyze(students:Student[], teachers:Teacher[]):Schedule {
   return m_schedule
     
     }
-
-

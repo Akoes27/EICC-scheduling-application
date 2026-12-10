@@ -1,5 +1,5 @@
 import {Course} from "./algorithm"
-import type {Student, Teacher, Section} from "./algorithm"
+import {type Student, type Teacher, Section} from "./algorithm"
 
 class courseCount{
     course:Course;
@@ -37,7 +37,7 @@ function search(course:Course, toSearch:courseCount[]): number{
 function searchCourses(course:Course, toSearch:Section[]): number{
     let index = -1
     toSearch.forEach((x,i)=>{
-        if (index == -1 && x.course.id == course.id){
+        if (index == -1 && x.course.filter((c)=>c.id == course.id).length > 0){
             // console.log(`\n\n!! ${i} !!\n\n`)
             index = i
         }
@@ -97,13 +97,13 @@ function filterByTeachers(courses:courseCount[],teachers:Teacher[], maxsize:numb
     let result:Section[] = [];
     teachers.forEach((x)=>{
         x.canTeach.forEach((y)=>{
-            teachableCourses.push({students:[],teacher:x,course:y})
+            teachableCourses.push(new Section([],[x],[y]))
         })
     })
 
     let counter = 20;
     while (courses.length > 0){
-        console.log(courses.length)
+        // console.log(courses.length)
         let c = courses.pop()
         if (c == undefined)
             continue;
@@ -123,9 +123,9 @@ function filterByTeachers(courses:courseCount[],teachers:Teacher[], maxsize:numb
             continue
 
         }
-        result.push({students:[], teacher:teachableCourses[index].teacher, course:c.course,maxStudents:maxsize})
+        result.push(new Section([], teachableCourses[index].teacher, [c.course],maxsize))
     }
-    console.log("filtered by teachers");
+    // console.log("filtered by teachers");
     return result;
 }
 
