@@ -15,6 +15,9 @@
   const students = ref<Student[]>([])
   const teachers = ref<Teacher[]>([])
 
+  const startingHue:number = Math.random() * 360;
+  let courseCount:number = 0;
+
 
   function runAlgorithm(){
     if (!csvContent.value){
@@ -35,8 +38,15 @@
     } catch (error) {
       console.error("Error computing algorithm:", error)
     }
+    
   }
 
+  function getCourseColor(courseId:number) {
+  const shift = -60;
+  const hue = ((Math.floor(courseId / 1000) * 40) + Math.round(courseId % 1000 / 1000 * 10) +shift) % 360
+
+  return `hsl(${hue}, 60%, 85%)`;
+}
 
 async function handleFileUpload(event: Event) {
   const target = event.target as HTMLInputElement
@@ -85,10 +95,11 @@ async function handleFileUpload(event: Event) {
   <div class="container" v-if="schedule?.masterSchedule">
     <table class="schedule">
       <!-- Outer loop iterates over each row -->
-      <tr v-for="(row, rowIndex) in schedule.masterSchedule" :key="rowIndex" class="schedule row">
+      <tr v-for="(row, rowIndex) in schedule.masterSchedule" :key="rowIndex" class="schedule_row">
         <!-- Inner loop iterates over items in the current row -->
-        <td v-for="(item, colIndex) in row" :key="`${rowIndex}-${colIndex}`" class="schedule item">
+        <td v-for="(item, colIndex) in row" :key="`${rowIndex}-${colIndex}`" class="schedule_item" :style="item?.course?.id ? { '--section-color': getCourseColor(item.course.id) } : null">
           {{ `[id:${item.course.id}, teacher:${item.teacher.name}]`}}
+          
         </td>
       </tr>
     </table>

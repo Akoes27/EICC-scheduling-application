@@ -28,7 +28,7 @@ const parsed = Papa.parse<temp>(file, {
 });
 
 const { data } = parsed;
-
+ 
 let rStudents:Array<Student> = []
 let rTeachers:Array<Teacher> = []
 data.forEach(element => {
@@ -38,8 +38,14 @@ data.forEach(element => {
   {
     rStudents.push({name:element.student, preferences:[]})
   }
-
-  let course:Course = new Course(element.course, element.courseName, element.expression, element.room)
+  let courseLength:number
+  if (element?.expression?.includes("A-F") && element?.term?.includes("YR")){
+    courseLength = 1
+  }
+  else {
+    courseLength = 0.5
+  }
+  let course:Course = new Course(element.course, element.courseName, courseLength, element.room)
   if (course.id != 1000){
     // filtering out homerooms as preferences
     rStudents.at(rStudents.length - 1)?.preferences.push(course)

@@ -4,16 +4,19 @@ type oldCourse = {id:number, name:string, length:string, room?:string}
 export class Course {
     id: number;
     name:string;
-    length:string;
+    length:number;
     room?:string;
 
 
-    constructor(id:number, name:string, length:string, room?:string){
+    constructor(id:number, name:string, length:number, room?:string){
         this.id = id;
         this.name = name;
         this.length = length;
         if (room != undefined)
             this.room = room
+
+            
+        
     }
 
     valueOf():number{
@@ -21,11 +24,11 @@ export class Course {
     }
 
     static blank():Course{
-        return new Course(-1, "", "")
+        return new Course(-1, "", 0, "")
     }
 
     static getCourseFromInterface(course:oldCourse):Course{
-        return new Course(course.id, course.name, course.length, course.room)
+        return new Course(course.id, course.name, course.length.length, course.room)
     }
 
     toString():string {
@@ -353,6 +356,7 @@ export class Schedule {
     result.fitness = result.checkPreferences(students);
     return result;
 }
+
     private stringifySchedule(schedule:Section[][]):string {
         let result = ""
 

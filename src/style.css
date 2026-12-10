@@ -1,3 +1,7 @@
+:root {
+    r:1;
+}
+
 .display-title {
     align-items: center;
 }
@@ -21,14 +25,15 @@
 
 .schedule {
     border: 2px solid;
-    border-collapse:collapse;
-    padding: 5px;
+    border-collapse:separate;
+    padding: 2px;
+    background-color: #002855;
 
 }
-.schedule.row {
-    background-color: aliceblue;
+.schedule_row {
     :hover {background-color: #ffc72e;}
 }
-.schedule.item {
-    background-color: aliceblue;
+
+.schedule_item {
+    background-color: var(--section-color, aliceblue);
 }
