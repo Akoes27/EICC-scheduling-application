@@ -129,16 +129,6 @@ export class Schedule {
             return false
     }
 
-    private getRandomIndex():{x:number,y:number}|undefined{
-        let index:number = Math.floor(Math.random() * this.masterSchedule.length)
-        if (this.masterSchedule[index] == undefined){
-            console.error("Schedule at index is undefined A")
-            return undefined
-        }
-        let index2:number = Math.floor((this.masterSchedule[index].length * Math.random()))
-        return {x:index,y:index2}
-    }
-
     /** prioritizes by the most students less than the max if all sections have a max or by the least number of students if any section lacks a max */
     private prioritizeStudentSection(courses:Section[]):Section | undefined{
         if(courses == undefined || courses.length == 0 || courses[0] == undefined)
@@ -157,11 +147,11 @@ export class Schedule {
                 if (course.maxStudents != undefined && course.students.length + 1 <= course.maxStudents)
                     return course
             }
-        let leastStudents:number = best.students.length
+        // let leastStudents:number = best.students.length
         for(let i = 0; i < courses.length; i++){
             let course: Section = courses[i] || best
             if (course.students.length < best.students.length){
-                leastStudents = course.students.length
+                // leastStudents = course.students.length
                 best = course
             }
         }
@@ -248,6 +238,7 @@ export class Schedule {
         let filteredMaster:Section[][] = Array.from(
             {length:unfiltered.length},
             (x:undefined,i:number) => {
+                x = x;
                 if (unfiltered == undefined || unfiltered[i] == undefined)
                     return []
                 else {
@@ -336,13 +327,22 @@ export class Schedule {
         let totalPreferences:number = 0
         let fulfilledPrefences: number = 0
         students.forEach((student:Student)=>{
-            totalPreferences += student.preferences.length
+            let lengthOfCourses = 0
+            student.preferences.forEach((x)=>{
+                lengthOfCourses += x.length
+            })
+            totalPreferences += lengthOfCourses
             student.schedule = this.getBestScheduleGivenMaster(student)
             let sum =0
             student.schedule?.forEach((section:Section)=>{
-                if (section != undefined)
+                if (section != undefined){
+
+                    sum = sum + 1
+                    // console.log("Y")
+                }
+                // else
+                    // console.log(section)
                     // sum+= Section.getLength(section)
-                sum++
             })
             fulfilledPrefences += sum
         });
@@ -443,25 +443,6 @@ export class Schedule {
         console.log(`Improvements finished with ${this.fitness - goalFitness} diff.`)
     return trial >= maxTrials
     }
-
-
-
-    private stringifySchedule(schedule:Section[][]):string {
-        let result = ""
-
-        for (let i = 1; i <= schedule?.length || 0; i++){
-            let period = schedule[i - 1]
-            result += `\n\t ---${i} [\n`
-            period?.forEach((section)=>{
-                result+= `( ${section?.course} ) `
-            });
-            result += `] \n`
-        }
-
-        return result
-        
-    }
-
 
     private remove(courses:Course[], badCourse:Course):Course[]{
         let result = courses.filter((course)=> course !== badCourse)

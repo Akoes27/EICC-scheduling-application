@@ -52,7 +52,7 @@ function getDesiredCourses(students:Student[]): courseCount[]
 
     let preferedCourses: Course[] = [];
 
-    students.forEach((stud,i)=>{
+    students.forEach((stud)=>{
         stud.preferences.forEach((prefcourse)=>{
             preferedCourses.push(prefcourse);
         })
@@ -101,7 +101,7 @@ function filterByTeachers(courses:courseCount[],teachers:Teacher[], maxsize:numb
         })
     })
 
-    let counter = 20;
+    // let counter = 20;
     while (courses.length > 0){
         // console.log(courses.length)
         let c = courses.pop()

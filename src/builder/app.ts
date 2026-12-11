@@ -1,6 +1,6 @@
 import {Schedule} from "./algorithm"
-import {type Section, type Student,type Teacher} from "./algorithm"
-import {getData, getDataFromFile} from "./csv_reader"
+import {type Student,type Teacher} from "./algorithm"
+import {getDataFromFile} from "./csv_reader"
 import {getSections} from "./section_builder"
 
 export function parse(file:string):[Student[], Teacher[]]{

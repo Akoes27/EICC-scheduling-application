@@ -9,15 +9,8 @@ const file = fs.readFileSync(pathName, 'utf8');
 }
 
 export function getDataFromFile(file:string): [Student[],Teacher[]]{
-  interface section {
-grade:number,courseName:string,course:number,sectionNumber:number,expression:string,term:string,room:string,teacher:string
-}
 interface temp {
   student:string,grade:number,courseName:string,course:number,sectionNumber:number,expression:string,term:string,room:string,teacher:string
-}
-interface student {
-  student: String,
-  sections: section[]
 }
 
 const parsed = Papa.parse<temp>(file, {

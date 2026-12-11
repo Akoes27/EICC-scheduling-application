@@ -4,7 +4,7 @@
   import { Schedule, type Student, type Teacher} from "./builder/algorithm.ts";
   import {analyze, parse} from "./builder/app.ts"
   
-  import {handleError, ref} from "vue"
+  import {ref} from "vue"
 import { getSections } from "./builder/section_builder.ts";
 
 
@@ -18,7 +18,6 @@ import { getSections } from "./builder/section_builder.ts";
   const numTrials = ref<number>()
   const goalFitness = ref<number>()
 
-  const startingHue:number = Math.random() * 360;
   let scheduleExists = false;
 
   function improveAlgorithm(){
