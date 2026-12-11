@@ -4,5 +4,5 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue()],
-  // base: "/EICC-scheduling-application/"
+  base: "/EICC-scheduling-application/"
 })
